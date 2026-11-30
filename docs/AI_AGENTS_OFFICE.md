@@ -1,47 +1,47 @@
 # ENGLISH MASTER AI Agents Office
 
 ## Scope
-A private workspace inside the existing AdminPanel. It is visible only to the verified `super_admin` role. It is not part of the student-facing website.
-
-## Current branch
-`feature/ai-agents-office`
+A private workspace inside the existing AdminPanel. Every API route verifies the existing admin session server-side and requires the exact \`super_admin\` role. The student-facing site does not expose this workspace.
 
 ## Agent roster
-- Boss AI: task planning, delegation, review and final summary.
+- Boss AI: task planning and final recommendations.
 - Teacher AI: CEFR curriculum and lesson materials.
-- Writing AI: writing prompts, rubric-based feedback and assessment suggestions.
+- Writing AI: writing prompts and rubric-based feedback.
 - Speaking AI: speaking practice and feedback.
 - Reading AI: reading passages and comprehension questions.
-- Listening AI: listening scripts, audio task specifications and questions.
-- Developer AI: code analysis and proposed patches; no direct production writes.
-- Designer AI: UI/UX proposals and design assets.
+- Listening AI: listening scripts and questions.
+- Developer AI: code analysis and proposed patches only; no code writes or deployments.
+- Designer AI: UI/UX and accessibility proposals.
 
-## Security requirements
-1. The UI must be hidden from non-super-admin roles, but this is not an authorization boundary by itself.
-2. Every AI Office request must pass through a server-side gateway that verifies the existing admin session and checks the exact `super_admin` role.
-3. Never expose model API keys to browser code or local storage.
-4. Agent tools must be allow-listed and scoped. No shell, deployment, database mutation, or production code write access by default.
-5. Changes to courses, exams, account data, or source code require a human approval step.
-6. Log task creation, agent/model selection, tool calls, approvals, failures and outputs. Avoid logging secrets or unnecessary student personal data.
-7. Apply per-user rate limits, request size limits, timeouts, and budget limits.
+All eight roles currently use the same Groq model with different system instructions. They are role-based agents, not eight separately hosted models.
 
-## Target architecture
-- React/Vite AdminPanel: presentation only.
-- Cloudflare Worker gateway: validates session/role, applies policy and forwards requests.
-- Separate FastAPI agent runtime: orchestration, provider adapters, background queue and execution state.
-- D1 or PostgreSQL: tasks, agent configuration, execution events and audit records.
-- Provider credentials: server-side secrets only.
+## Runtime
+- React/Vite AdminPanel: task composer, agent selection and result history.
+- Cloudflare Pages Function \`functions/api/admin/[[path]].js\`: validates the existing session, enforces \`super_admin\`, applies rate limits and calls the model server-side.
+- Groq: \`openai/gpt-oss-20b\`, accessed only from the server.
+- Cloudflare D1: stores task results and audit events using \`migrations/0002_ai_agents_office.sql\`.
 
-## Suggested API contract
-- `GET /api/admin/ai-office/status`: runtime health and enabled agents.
-- `GET /api/admin/ai-office/agents`: configured agent roster.
-- `POST /api/admin/ai-office/tasks`: create a task; returns a task ID.
-- `GET /api/admin/ai-office/tasks/:id`: task state and approved output.
-- `POST /api/admin/ai-office/tasks/:id/approve`: approve a proposed action.
-- `POST /api/admin/ai-office/tasks/:id/cancel`: cancel a running task.
-- `GET /api/admin/ai-office/audit`: recent audit events.
+## Setup required before enabling tasks
+1. In Cloudflare Pages → English Master → Settings → Variables and Secrets, add \`GROQ_API_KEY\` as a **secret** for the Preview and Production environments that will run this feature. Never add it to \`VITE_*\` variables or frontend code.
+2. Review \`migrations/0002_ai_agents_office.sql\`, then apply it to the intended D1 database. For the production database, do this only after a separate explicit approval and backup:
+   \`npx wrangler d1 migrations apply english-master-db --remote\`
+3. Deploy the reviewed branch to a Preview environment and test with a Super Admin account. The UI reports whether the D1 tables and server secret are available.
 
-All endpoints must enforce authorization on the server. A frontend-only role check is insufficient.
+## API
+- \`GET /api/admin/ai-office/status\`: setup status.
+- \`GET /api/admin/ai-office/tasks\`: last 30 tasks.
+- \`POST /api/admin/ai-office/tasks\`: run a selected agent task.
+- \`GET /api/admin/ai-office/tasks/:id\`: retrieve one task.
+- \`GET /api/admin/ai-office/audit\`: latest audit events.
+
+## Safety and limits
+- Every endpoint requires a server-verified \`super_admin\` session. Hiding the UI is not the security boundary.
+- Model credentials never reach browser code.
+- Task text is limited to 4,000 characters; at most 5 tasks per 10 minutes per admin account.
+- Agent tools are not connected. Agents cannot access shell, browser, GitHub, D1 mutations, course records, deployment, or production writes.
+- Developer AI can only return proposed code as text. A human must review and separately approve any code or data changes.
+- Task results and creation/completion/failure events are stored in D1. The log does not store model credentials.
+- AI output must be reviewed; it can be inaccurate and is not an official CEFR/IELTS assessment.
 
 ## Current implementation status
-This branch adds the Super Admin-only navigation entry and a clearly marked UI scaffold. It does not yet connect to an agent runtime. Task submission remains disabled until the Worker gateway, FastAPI runtime, storage, and secrets are configured and tested.
+The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. Live execution remains disabled until the D1 migration and the \`GROQ_API_KEY\` secret are configured in the target Cloudflare environment. No migration has been applied and no production deployment has been performed.
