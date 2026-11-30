@@ -1,7 +1,7 @@
 # ENGLISH MASTER AI Agents Office
 
 ## Scope
-A private workspace inside the existing AdminPanel. Every API route verifies the existing admin session server-side and requires the exact \`super_admin\` role. The student-facing site does not expose this workspace.
+A private workspace inside the existing AdminPanel. Every API route verifies the existing admin session server-side and requires the exact `super_admin` role. The student-facing site does not expose this workspace.
 
 ## Agent roster
 - Boss AI: task planning and final recommendations.
@@ -17,25 +17,25 @@ All eight roles currently use the same Groq model with different system instruct
 
 ## Runtime
 - React/Vite AdminPanel: task composer, agent selection and result history.
-- Cloudflare Pages Function \`functions/api/admin/[[path]].js\`: validates the existing session, enforces \`super_admin\`, applies rate limits and calls the model server-side.
-- Groq: \`openai/gpt-oss-20b\`, accessed only from the server.
-- Cloudflare D1: stores task results and audit events using \`migrations/0002_ai_agents_office.sql\`.
+- Cloudflare Pages Function `functions/api/admin/[[path]].js`: validates the existing session, enforces `super_admin`, applies rate limits and calls the model server-side.
+- Groq: `openai/gpt-oss-20b`, accessed only from the server.
+- Cloudflare D1: stores task results and audit events using `migrations/0002_ai_agents_office.sql`.
 
 ## Setup required before enabling tasks
-1. In Cloudflare Pages → English Master → Settings → Variables and Secrets, add \`GROQ_API_KEY\` as a **secret** for the Preview and Production environments that will run this feature. Never add it to \`VITE_*\` variables or frontend code.
-2. Review \`migrations/0002_ai_agents_office.sql\`, then apply it to the intended D1 database. For the production database, do this only after a separate explicit approval and backup:
-   \`npx wrangler d1 migrations apply english-master-db --remote\`
+1. In Cloudflare Pages → English Master → Settings → Variables and Secrets, add `GROQ_API_KEY` as a **secret** for the Preview and Production environments that will run this feature. Never add it to `VITE_*` variables or frontend code.
+2. Review `migrations/0002_ai_agents_office.sql`, then apply it to the intended D1 database. For the production database, do this only after a separate explicit approval and backup:
+   `npx wrangler d1 migrations apply english-master-db --remote`
 3. Deploy the reviewed branch to a Preview environment and test with a Super Admin account. The UI reports whether the D1 tables and server secret are available.
 
 ## API
-- \`GET /api/admin/ai-office/status\`: setup status.
-- \`GET /api/admin/ai-office/tasks\`: last 30 tasks.
-- \`POST /api/admin/ai-office/tasks\`: run a selected agent task.
-- \`GET /api/admin/ai-office/tasks/:id\`: retrieve one task.
-- \`GET /api/admin/ai-office/audit\`: latest audit events.
+- `GET /api/admin/ai-office/status`: setup status.
+- `GET /api/admin/ai-office/tasks`: last 30 tasks.
+- `POST /api/admin/ai-office/tasks`: run a selected agent task.
+- `GET /api/admin/ai-office/tasks/:id`: retrieve one task.
+- `GET /api/admin/ai-office/audit`: latest audit events.
 
 ## Safety and limits
-- Every endpoint requires a server-verified \`super_admin\` session. Hiding the UI is not the security boundary.
+- Every endpoint requires a server-verified `super_admin` session. Hiding the UI is not the security boundary.
 - Model credentials never reach browser code.
 - Task text is limited to 4,000 characters; at most 5 tasks per 10 minutes per admin account.
 - Agent tools are not connected. Agents cannot access shell, browser, GitHub, D1 mutations, course records, deployment, or production writes.
@@ -44,4 +44,4 @@ All eight roles currently use the same Groq model with different system instruct
 - AI output must be reviewed; it can be inaccurate and is not an official CEFR/IELTS assessment.
 
 ## Current implementation status
-The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. Live execution remains disabled until the D1 migration and the \`GROQ_API_KEY\` secret are configured in the target Cloudflare environment. No migration has been applied and no production deployment has been performed.
+The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. Live execution remains disabled until the D1 migration and the `GROQ_API_KEY` secret are configured in the target Cloudflare environment. No migration has been applied and no production deployment has been performed.
