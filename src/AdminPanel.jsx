@@ -248,7 +248,7 @@ export default function AdminPanel({ user, onExit }) {
   const renderContent=()=>{
     if(loading)return <div className="ap-loading"><RefreshCw size={20}/> Ma’lumotlar yuklanmoqda…</div>;
     if(apiError)return <div className="ap-error"><ShieldCheck size={22}/><b>Admin API ulanishida muammo</b><p>{apiError}</p><small>Maxfiy admin ruxsati serverda tekshiriladi. Oddiy Google login admin huquqini bermaydi.</small><button className="ap-secondary-btn" onClick={()=>load(active)}>Qayta urinish</button></div>;
-    if(active==='office') return role==='super_admin' ? <AIOffice/> : <Empty title="Super Admin ruxsati kerak" description="AI Agents Office faqat Super Admin uchun mavjud."/>;
+    if(active==='office') return role==='super_admin' ? <AIOffice api={api}/> : <Empty title="Super Admin ruxsati kerak" description="AI Agents Office faqat Super Admin uchun mavjud."/>;
     if(active==='overview')return <>
       <div className="ap-welcome"><div><span className="ap-eyebrow">ENGLISH MASTER · CONTROL CENTER</span><h1>Dashboard</h1><p>Platformangizning asosiy boshqaruv markazi.</p></div><div className="ap-date-chip"><Activity size={15}/> API <b>Ulandi</b></div></div>
       <div className="ap-stats">{[
