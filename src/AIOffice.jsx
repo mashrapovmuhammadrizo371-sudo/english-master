@@ -25,9 +25,14 @@ export default function AIOffice({ api }) {
   const refresh = async () => {
     setError('');
     try {
-      const [health,history] = await Promise.all([api('ai-office/status'),api('ai-office/tasks')]);
+      const health = await api('ai-office/status');
       setStatus(health);
-      setTasks(history.tasks || []);
+      try {
+        const history = await api('ai-office/tasks');
+        setTasks(history.tasks || []);
+      } catch (err) {
+        setError(err.message || 'Topshiriqlar tarixini yuklab bo‘lmadi.');
+      }
     } catch (err) { setError(err.message || 'AI Office ma’lumotlarini yuklab bo‘lmadi.'); }
   };
   useEffect(()=>{ refresh(); },[]);
