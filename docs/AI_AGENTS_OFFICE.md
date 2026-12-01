@@ -23,9 +23,9 @@ All eight roles currently use the same Groq model with different system instruct
 
 ## Setup required before enabling tasks
 1. In Cloudflare Pages → English Master → Settings → Variables and Secrets, add `GROQ_API_KEY` as a **secret** for the Preview and Production environments that will run this feature. Never add it to `VITE_*` variables or frontend code.
-2. Review `migrations/0002_ai_agents_office.sql`, then apply it to the intended D1 database. For the production database, do this only after a separate explicit approval and backup:
-   `npx wrangler d1 migrations apply english-master-db --remote`
-3. Deploy the reviewed branch to a Preview environment and test with a Super Admin account. The UI reports whether the D1 tables and server secret are available.
+2. The dedicated Preview database `english-master-ai-office-preview` is already provisioned and migration `0002` has been applied there. Preview uses this database through `[env.preview.d1_databases]`; the default/production binding remains `english-master-db`.
+3. Add `GROQ_API_KEY` as a Cloudflare Pages Preview secret, then test the branch Preview with a Super Admin account. Do not add the key to frontend variables or source control.
+4. Production D1 migration and Production secret setup remain separate steps requiring explicit approval.
 
 ## API
 - `GET /api/admin/ai-office/status`: setup status.
@@ -44,4 +44,4 @@ All eight roles currently use the same Groq model with different system instruct
 - AI output must be reviewed; it can be inaccurate and is not an official CEFR/IELTS assessment.
 
 ## Current implementation status
-The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. Live execution remains disabled until the D1 migration and the `GROQ_API_KEY` secret are configured in the target Cloudflare environment. No migration has been applied and no production deployment has been performed.
+The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. The Preview D1 database and migration are configured; live AI execution remains disabled until `GROQ_API_KEY` is added as a Cloudflare Pages Preview secret. No production migration or deployment has been performed.
