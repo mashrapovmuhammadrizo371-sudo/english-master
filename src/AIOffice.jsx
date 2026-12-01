@@ -59,7 +59,7 @@ export default function AIOffice({ api }) {
 
       <section className="ap-office-status">
         <div className="ap-office-status-icon"><LockKeyhole size={21}/></div>
-        <div><b>{status?.enabled ? 'AI Office tayyor' : 'AI Office sozlamalari tekshirilmoqda'}</b><p>{status?.enabled ? 'Groq AI va D1 saqlash tizimi ulangan. Agentlar topshiriqlarni serverda bajaradi.' : status?.storageReady===false ? 'Avval 0002_ai_agents_office.sql migration faylini english-master-db D1 bazasiga qo‘llash kerak.' : status?.providerReady===false ? 'Cloudflare Pages Functions muhitida GROQ_API_KEY secretini sozlash kerak.' : 'Server bilan aloqa tekshirilmoqda.'}</p></div>
+        <div><b>{status?.enabled ? 'AI Office tayyor' : 'AI Office sozlamalari tekshirilmoqda'}</b><p>{status?.enabled ? 'Gemini AI va D1 saqlash tizimi ulangan. Agentlar topshiriqlarni serverda bajaradi.' : status?.storageReady===false ? 'Avval 0002_ai_agents_office.sql migration faylini english-master-db D1 bazasiga qo‘llash kerak.' : status?.providerReady===false ? 'Cloudflare Pages Functions muhitida GEMINI_API_KEY secretini sozlash kerak.' : 'Server bilan aloqa tekshirilmoqda.'}</p></div>
         <span className="ap-office-status-pill">{status?.enabled?'ONLINE':'SETUP REQUIRED'}</span>
         <button className="ap-office-refresh" type="button" onClick={refresh} aria-label="Holatni yangilash"><RefreshCw size={16}/></button>
       </section>
@@ -85,7 +85,7 @@ export default function AIOffice({ api }) {
 
       <section className="ap-panel ap-office-architecture">
         <div className="ap-office-architecture-toggle"><span><BrainCircuit size={18}/> Ishlash tartibi va xavfsizlik</span></div>
-        <div className="ap-office-architecture-body"><p><b>Server authorization:</b> har bir API so‘rovida mavjud admin sessiyasi tekshiriladi va faqat <code>super_admin</code> roli qabul qilinadi.</p><p><b>AI runtime:</b> Groq API serverdan chaqiriladi; model kaliti brauzerga yuborilmaydi.</p><p><b>Saqlash:</b> vazifalar va audit hodisalari D1 bazasida saqlanadi.</p><p><b>Himoya:</b> 4 000 belgilik limit, 10 daqiqada 5 ta topshiriq, agent tool-lari va deploy ruxsati yo‘q.</p><p><b>Model:</b> barcha agent rollari hozircha bitta modeldan foydalanadi; ular alohida yo‘riqnomalar bilan ishlaydi.</p></div>
+        <div className="ap-office-architecture-body"><p><b>Server authorization:</b> har bir API so‘rovida mavjud admin sessiyasi tekshiriladi va faqat <code>super_admin</code> roli qabul qilinadi.</p><p><b>AI runtime:</b> Gemini API serverdan chaqiriladi; model kaliti brauzerga yuborilmaydi.</p><p><b>Saqlash:</b> vazifalar va audit hodisalari D1 bazasida saqlanadi.</p><p><b>Himoya:</b> 4 000 belgilik limit, 10 daqiqada 5 ta topshiriq, agent tool-lari va deploy ruxsati yo‘q.</p><p><b>Model:</b> barcha agent rollari hozircha bitta modeldan foydalanadi; ular alohida yo‘riqnomalar bilan ishlaydi.</p></div>
       </section>
     </div>
   );
