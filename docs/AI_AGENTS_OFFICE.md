@@ -13,18 +13,18 @@ A private workspace inside the existing AdminPanel. Every API route verifies the
 - Developer AI: code analysis and proposed patches only; no code writes or deployments.
 - Designer AI: UI/UX and accessibility proposals.
 
-All eight roles currently use the same Groq model with different system instructions. They are role-based agents, not eight separately hosted models.
+All eight roles currently use the same Gemini model with different system instructions. They are role-based agents, not eight separately hosted models.
 
 ## Runtime
 - React/Vite AdminPanel: task composer, agent selection and result history.
 - Cloudflare Pages Function `functions/api/admin/[[path]].js`: validates the existing session, enforces `super_admin`, applies rate limits and calls the model server-side.
-- Groq: `openai/gpt-oss-20b`, accessed only from the server.
+- Gemini: `gemini-2.5-flash`, accessed only from the server through the Gemini `generateContent` API.
 - Cloudflare D1: stores task results and audit events using `migrations/0002_ai_agents_office.sql`.
 
 ## Setup required before enabling tasks
-1. In Cloudflare Pages → English Master → Settings → Variables and Secrets, add `GROQ_API_KEY` as a **secret** for the Preview and Production environments that will run this feature. Never add it to `VITE_*` variables or frontend code.
+1. In Cloudflare Pages → English Master → Settings → Variables and Secrets, add `GEMINI_API_KEY` as a **secret** for the Preview and Production environments that will run this feature. Never add it to `VITE_*` variables or frontend code.
 2. The dedicated Preview database `english-master-ai-office-preview` is already provisioned and migration `0002` has been applied there. Preview uses this database through `[env.preview.d1_databases]`; the default/production binding remains `english-master-db`.
-3. Add `GROQ_API_KEY` as a Cloudflare Pages Preview secret, then test the branch Preview with a Super Admin account. Do not add the key to frontend variables or source control.
+3. Add `GEMINI_API_KEY` as a Cloudflare Pages Preview secret, then test the branch Preview with a Super Admin account. Do not add the key to frontend variables or source control.
 4. Production D1 migration and Production secret setup remain separate steps requiring explicit approval.
 
 ## API
@@ -44,4 +44,4 @@ All eight roles currently use the same Groq model with different system instruct
 - AI output must be reviewed; it can be inaccurate and is not an official CEFR/IELTS assessment.
 
 ## Current implementation status
-The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. The Preview D1 database and migration are configured; live AI execution remains disabled until `GROQ_API_KEY` is added as a Cloudflare Pages Preview secret. No production migration or deployment has been performed.
+The branch contains the protected API routes, role-specific agent prompts, D1 task/audit schema, task history UI and build workflow. The Preview D1 database and migration are configured; live AI execution requires `GEMINI_API_KEY` to be present as a Cloudflare Pages Preview secret. An existing key stored only in another Worker is not automatically available to Pages Functions. No production migration or deployment has been performed.
