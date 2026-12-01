@@ -7,3 +7,9 @@ binding = "DB"
 database_name = "english-master-db"
 database_id = "8915360e-dd00-47e3-83d5-b13060e7ac3b"
 migrations_dir = "migrations"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "english-master-ai-office-preview"
+database_id = "77226ed4-4f25-443c-82ba-02091f280d0c"
+migrations_dir = "migrations"
